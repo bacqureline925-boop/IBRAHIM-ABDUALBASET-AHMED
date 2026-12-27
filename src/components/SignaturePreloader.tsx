@@ -135,20 +135,6 @@ export function SignaturePreloader({ onComplete }: SignaturePreloaderProps) {
               className="w-full h-full overflow-visible"
               aria-hidden="true"
             >
-              <g opacity="0.1">
-                {strokeSegments.map((seg, i) => (
-                  <path
-                    key={`bg-${i}`}
-                    d={seg.d}
-                    fill="none"
-                    stroke="#000000"
-                    strokeWidth={SIGNATURE_STROKE_WIDTH}
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                  />
-                ))}
-              </g>
-
               <g>
                 {strokeSegments.map((seg, i) => {
                   const span = Math.max(0.0001, seg.end - seg.start);

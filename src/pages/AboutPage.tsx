@@ -1,9 +1,8 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Download } from 'lucide-react';
 import {
   ORIGIN_MEDIA_ITEMS,
-  EMOTION_STICKERS,
   RESUME_URL,
   RoutePath,
 } from '../data/portfolioData';
@@ -16,8 +15,35 @@ interface AboutPageProps {
 
 const EASE = [0.22, 1, 0.36, 1] as const;
 
+const WORK_WITH_ME_PERKS = [
+  {
+    tag: '01 · ZERO LOST IN TRANSLATION',
+    title: 'Bilingual AR / EN energy',
+    copy: 'Native Arabic, fluent English, plus hands-on Indonesian workshop adaptation. Conversations stay smooth, warm, and crystal clear — no awkward misreads, ever.',
+  },
+  {
+    tag: '02 · LOCKED-IN OPERATIONS',
+    title: 'Receipts always match',
+    copy: 'Four years in high-volume retail ops and systematic audits that cut stock discrepancies by 20%. Your spreadsheets, records, and CRM? Actually clean.',
+  },
+  {
+    tag: '03 · MAIN-CHARACTER SUPPORT',
+    title: 'No ghosting the process',
+    copy: 'Fast WhatsApp & email follow-ups, calm step-by-step onboarding, and workshop facilitation that keeps students and clients locked in from first DM to enrolment.',
+  },
+];
+
 export function AboutPage({ onNavigate }: AboutPageProps) {
   const [activeOriginIdx, setActiveOriginIdx] = useState<number>(0);
+
+  // Auto-cycle origin images automatically (no manual selector buttons)
+  useEffect(() => {
+    if (ORIGIN_MEDIA_ITEMS.length <= 1) return;
+    const timer = window.setInterval(() => {
+      setActiveOriginIdx((prev) => (prev + 1) % ORIGIN_MEDIA_ITEMS.length);
+    }, 2800);
+    return () => window.clearInterval(timer);
+  }, []);
 
   return (
     <main className="w-full">
@@ -60,7 +86,7 @@ export function AboutPage({ onNavigate }: AboutPageProps) {
       {/* 3-Column Dashed Grid with Sticky Headers */}
       <section className="w-full border-b border-ui bg-background">
         <div className="grid grid-cols-1 md:grid-cols-12">
-          {/* Column 1: My origin story + original hover images */}
+          {/* Column 1: My origin story + autoplaying slideshow (no manual selectors) */}
           <div className="flex flex-col md:col-span-4 border-b md:border-b-0 md:border-r border-ui">
             <div className="md:sticky md:top-16 md:z-10 bg-background border-b border-ui px-5 py-6 md:px-8 md:py-8 lg:px-12 lg:py-12">
               <h2 className="type-h3">My origin story</h2>
@@ -81,39 +107,20 @@ export function AboutPage({ onNavigate }: AboutPageProps) {
                 .
               </p>
 
-              {/* Original quang.studio origin interactive media switcher */}
-              <div className="flex flex-col gap-3 pt-2">
-                <div className="flex flex-wrap gap-2">
-                  {ORIGIN_MEDIA_ITEMS.map((item, idx) => (
-                    <button
-                      key={item.label}
-                      type="button"
-                      onMouseEnter={() => setActiveOriginIdx(idx)}
-                      onClick={() => setActiveOriginIdx(idx)}
-                      className={`px-3 py-1.5 text-xs font-mono font-bold border rounded-xs cursor-pointer transition-colors ${
-                        activeOriginIdx === idx
-                          ? 'bg-primary text-black border-foreground'
-                          : 'bg-background text-foreground border-ui hover:border-foreground'
-                      }`}
-                    >
-                      {item.label}
-                    </button>
-                  ))}
-                </div>
-                <div className="relative aspect-[4/3] w-full overflow-hidden border border-ui bg-muted">
-                  <AnimatePresence mode="wait">
-                    <motion.img
-                      key={ORIGIN_MEDIA_ITEMS[activeOriginIdx].image}
-                      src={ORIGIN_MEDIA_ITEMS[activeOriginIdx].image}
-                      alt={ORIGIN_MEDIA_ITEMS[activeOriginIdx].label}
-                      initial={{ opacity: 0, scale: 1.04 }}
-                      animate={{ opacity: 1, scale: 1 }}
-                      exit={{ opacity: 0 }}
-                      transition={{ duration: 0.28 }}
-                      className="w-full h-full object-cover"
-                    />
-                  </AnimatePresence>
-                </div>
+              {/* Autoplaying origin slideshow (one image at a time, no buttons) */}
+              <div className="relative aspect-[4/3] w-full overflow-hidden border border-ui bg-muted mt-2">
+                <AnimatePresence mode="wait">
+                  <motion.img
+                    key={ORIGIN_MEDIA_ITEMS[activeOriginIdx].image}
+                    src={ORIGIN_MEDIA_ITEMS[activeOriginIdx].image}
+                    alt={`Origin moment ${activeOriginIdx + 1}`}
+                    initial={{ opacity: 0, scale: 1.04 }}
+                    animate={{ opacity: 1, scale: 1 }}
+                    exit={{ opacity: 0 }}
+                    transition={{ duration: 0.45, ease: EASE }}
+                    className="w-full h-full object-cover"
+                  />
+                </AnimatePresence>
               </div>
             </div>
           </div>
@@ -185,154 +192,53 @@ export function AboutPage({ onNavigate }: AboutPageProps) {
         </div>
       </section>
 
-      {/* Interactive Emotion Stickers Playground (Ibrahim's face cutouts + play/end triggers) */}
-      <StickerPlayground />
-    </main>
-  );
-}
+      {/* Work With Me — Gen Z Value Breakdown (replaces the 6 emotion stickers) */}
+      <section className="section-container py-16 md:py-28 border-b border-ui bg-background">
+        <div className="flex flex-col gap-10 md:gap-14">
+          <div className="flex flex-col gap-4 max-w-4xl">
+            <span className="text-xs font-mono font-bold uppercase tracking-widest text-muted-foreground">
+              Work with me · No cap
+            </span>
+            <h2 className="type-h2">
+              <span className="text-accent-foreground">What you actually get </span>
+              <span className="text-foreground">when we lock in together.</span>
+            </h2>
+            <p className="text-base-regular text-muted-foreground max-w-2xl leading-[1.8]">
+              Low-ego execution, high-trust vibes, and zero messy handoffs. Whether it&apos;s
+              guiding students from first enquiry to enrolment or keeping your ops tight —
+              I show up, read the room, and actually get it done.
+            </p>
+          </div>
 
-const SCATTER_OFFSETS = [
-  { x: '-26vw', y: '-18vh', r: -14 },
-  { x: '18vw', y: '-22vh', r: 12 },
-  { x: '-16vw', y: '14vh', r: 10 },
-  { x: '24vw', y: '12vh', r: -12 },
-];
-
-function StickerPlayground() {
-  const [playing, setPlaying] = useState(false);
-
-  const faceStickers = EMOTION_STICKERS.filter((s) => s.kind === 'face');
-
-  return (
-    <section className="relative section-container py-16 md:py-24 border-b border-ui overflow-x-clip">
-      <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-4">
-        {EMOTION_STICKERS.map((sticker, idx) => {
-          const isPlay = sticker.kind === 'play';
-          const isEnd = sticker.kind === 'end';
-          const isClickableTrigger = isPlay || isEnd;
-
-          return (
-            <motion.figure
-              key={sticker.src}
-              whileHover={{ y: -6, rotate: isEnd ? 4 : -2 }}
-              whileTap={isClickableTrigger ? { scale: 0.94 } : undefined}
-              transition={{ duration: 0.22 }}
-              onClick={() => {
-                if (isPlay) setPlaying(true);
-                if (isEnd) setPlaying(false);
-              }}
-              className={`flex flex-col gap-2.5 border border-ui p-3 bg-background ${
-                isClickableTrigger ? 'cursor-pointer hover:border-foreground' : ''
-              } ${
-                (isPlay && playing) || (isEnd && !playing)
-                  ? 'ring-2 ring-primary'
-                  : ''
-              }`}
-              role={isClickableTrigger ? 'button' : undefined}
-              tabIndex={isClickableTrigger ? 0 : undefined}
-              onKeyDown={(e) => {
-                if (!isClickableTrigger) return;
-                if (e.key === 'Enter' || e.key === ' ') {
-                  e.preventDefault();
-                  if (isPlay) setPlaying(true);
-                  if (isEnd) setPlaying(false);
-                }
-              }}
-            >
-              <div className="aspect-square w-full overflow-hidden bg-muted flex items-center justify-center p-2">
-                <img
-                  src={sticker.src}
-                  alt={sticker.caption}
-                  draggable={false}
-                  className={`w-full h-full object-contain transition-opacity duration-300 ${
-                    sticker.kind === 'face' && playing ? 'opacity-20 grayscale' : 'opacity-100'
-                  }`}
-                />
+          <div className="grid grid-cols-1 md:grid-cols-3 border-t border-l border-ui">
+            {WORK_WITH_ME_PERKS.map((perk) => (
+              <div
+                key={perk.tag}
+                className="border-r border-b border-ui p-6 md:p-8 flex flex-col justify-between gap-6 bg-background"
+              >
+                <span className="text-[11px] font-mono font-bold uppercase tracking-wider text-muted-foreground">
+                  {perk.tag}
+                </span>
+                <div className="flex flex-col gap-3">
+                  <h3 className="type-h3 text-xl md:text-2xl">{perk.title}</h3>
+                  <p className="text-sm md:text-base font-mono text-muted-foreground leading-relaxed">
+                    {perk.copy}
+                  </p>
+                </div>
               </div>
-              <figcaption className="text-[11px] font-mono text-muted-foreground leading-snug">
-                {sticker.caption}
-                {isPlay && !playing && (
-                  <span className="block mt-1 text-foreground font-bold">
-                    Tap to scatter →
-                  </span>
-                )}
-                {isEnd && playing && (
-                  <span className="block mt-1 text-foreground font-bold">
-                    Tap to call back →
-                  </span>
-                )}
-              </figcaption>
-              <span className="sr-only">{idx + 1}</span>
-            </motion.figure>
-          );
-        })}
-      </div>
+            ))}
+          </div>
 
-      {/* Floating Draggable Playground Layer triggered by "It's time to play ... Click me" */}
-      <AnimatePresence>
-        {playing && (
-          <motion.div
-            key="sticker-playground-overlay"
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            className="fixed inset-0 z-[70] pointer-events-none flex items-center justify-center"
-          >
-            {faceStickers.map((sticker, idx) => {
-              const target = SCATTER_OFFSETS[idx % SCATTER_OFFSETS.length];
-              return (
-                <motion.div
-                  key={`float-${sticker.src}`}
-                  drag
-                  dragElastic={0.18}
-                  dragMomentum={false}
-                  initial={{ scale: 0.25, opacity: 0, x: 0, y: 120, rotate: 0 }}
-                  animate={{
-                    scale: 1,
-                    opacity: 1,
-                    x: target.x,
-                    y: target.y,
-                    rotate: target.r,
-                  }}
-                  exit={{ scale: 0.2, opacity: 0, x: 0, y: 120, rotate: 0 }}
-                  transition={{ type: 'spring', stiffness: 220, damping: 18, delay: idx * 0.05 }}
-                  whileHover={{ scale: 1.12, zIndex: 90 }}
-                  whileDrag={{ scale: 1.18, zIndex: 95, rotate: 0 }}
-                  className="absolute pointer-events-auto cursor-grab active:cursor-grabbing w-32 sm:w-40 md:w-48 select-none touch-none"
-                >
-                  <img
-                    src={sticker.src}
-                    alt={sticker.caption}
-                    draggable={false}
-                    className="w-full h-auto drop-shadow-2xl pointer-events-none"
-                  />
-                </motion.div>
-              );
-            })}
-
-            {/* Floating "Back to your seat, NOW!" peel sticker button */}
-            <motion.button
-              type="button"
-              initial={{ scale: 0.4, opacity: 0, y: 80 }}
-              animate={{ scale: 1, opacity: 1, y: 0 }}
-              exit={{ scale: 0.4, opacity: 0, y: 80 }}
-              transition={{ type: 'spring', stiffness: 260, damping: 20, delay: 0.16 }}
-              whileHover={{ scale: 1.1, rotate: -6 }}
-              whileTap={{ scale: 0.94 }}
-              onClick={() => setPlaying(false)}
-              aria-label="Send stickers back to their seats"
-              className="fixed bottom-6 right-6 pointer-events-auto cursor-pointer bg-transparent border-none p-0 w-24 h-24 md:w-28 md:h-28 drop-shadow-2xl"
-            >
-              <img
-                src="/end.webp"
-                alt="Back to your seat, NOW!"
-                draggable={false}
-                className="w-full h-full object-contain pointer-events-none"
-              />
-            </motion.button>
-          </motion.div>
-        )}
-      </AnimatePresence>
-    </section>
+          <div>
+            <RollingButton
+              label="Work with me"
+              hoverLabel="Slide into my inbox"
+              onClick={() => onNavigate('/contact')}
+              size="md"
+            />
+          </div>
+        </div>
+      </section>
+    </main>
   );
 }

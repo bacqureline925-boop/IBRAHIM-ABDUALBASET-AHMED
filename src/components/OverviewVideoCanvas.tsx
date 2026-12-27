@@ -15,7 +15,7 @@ interface MosaicTile {
  * showcase reel intact) onto a canvas and spawns fading pixelated RGB tiles on
  * mousemove hover and scroll.
  */
-function InteractiveVideoCanvas({ videoSrc }: { videoSrc: string }) {
+function InteractiveVideoCanvas({ videoSources }: { videoSources: string[] }) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const videoRef = useRef<HTMLVideoElement | null>(null);
 
@@ -29,9 +29,11 @@ function InteractiveVideoCanvas({ videoSrc }: { videoSrc: string }) {
     const offCtx = offscreen.getContext('2d', { willReadFrequently: true });
     if (!offCtx) return;
 
+    let currentIndex = 0;
+
     if (!videoRef.current) {
       const v = document.createElement('video');
-      v.loop = true;
+      v.loop = videoSources.length <= 1;
       v.muted = true;
       v.setAttribute('muted', '');
       v.playsInline = true;
@@ -42,14 +44,26 @@ function InteractiveVideoCanvas({ videoSrc }: { videoSrc: string }) {
     }
 
     const video = videoRef.current;
-    const targetHref = new URL(videoSrc, window.location.href).href;
-    if (video.src !== targetHref) {
-      video.src = videoSrc;
-      video.load();
+    const loadSource = (idx: number) => {
+      const srcUrl = videoSources[idx] ?? videoSources[0];
+      const targetHref = new URL(srcUrl, window.location.href).href;
+      if (video.src !== targetHref) {
+        video.src = srcUrl;
+        video.load();
+      }
       video.play().catch(() => {
         // Autoplay may wait for visibility/gesture in some browsers
       });
-    }
+    };
+
+    const onEnded = () => {
+      if (videoSources.length > 1) {
+        currentIndex = (currentIndex + 1) % videoSources.length;
+        loadSource(currentIndex);
+      }
+    };
+    video.addEventListener('ended', onEnded);
+    loadSource(0);
 
     let rafId = 0;
     const tiles: MosaicTile[] = [];
@@ -124,8 +138,10 @@ function InteractiveVideoCanvas({ videoSrc }: { videoSrc: string }) {
 
     const onMouseMove = (e: MouseEvent) => {
       if (isSmall) return;
-      const x = e.offsetX;
-      const y = e.offsetY;
+      const bounds = canvas.getBoundingClientRect();
+      if (bounds.width === 0 || bounds.height === 0) return;
+      const x = ((e.clientX - bounds.left) / bounds.width) * (rect.width || bounds.width);
+      const y = ((e.clientY - bounds.top) / bounds.height) * (rect.height || bounds.height);
       if (lastX === null || lastY === null) {
         lastX = x;
         lastY = y;
@@ -201,7 +217,8 @@ function InteractiveVideoCanvas({ videoSrc }: { videoSrc: string }) {
           tiles.splice(i, 1);
           continue;
         }
-        ctx.globalAlpha = 1 - age / tile.life;
+        const alpha = 1 - age / tile.life;
+        ctx.globalAlpha = alpha;
         ctx.fillStyle = tile.color;
         ctx.fillRect(tile.x, tile.y, blockSize, blockSize);
       }
@@ -234,8 +251,9 @@ function InteractiveVideoCanvas({ videoSrc }: { videoSrc: string }) {
       canvas.removeEventListener('mousemove', onMouseMove);
       canvas.removeEventListener('mouseleave', onMouseLeave);
       video.removeEventListener('loadedmetadata', resize);
+      video.removeEventListener('ended', onEnded);
     };
-  }, [videoSrc]);
+  }, [videoSources]);
 
   return (
     <canvas
@@ -245,6 +263,11 @@ function InteractiveVideoCanvas({ videoSrc }: { videoSrc: string }) {
     />
   );
 }
+
+const HERO_VIDEO_URL =
+  'https://res.cloudinary.com/koc0fyuc/video/upload/v1798369216/Character_transitioning_through___ae50630b_kerbjg.mp4';
+const HERO_POSTER_URL =
+  'https://res.cloudinary.com/koc0fyuc/image/upload/v1798369424/Creating_double_exposure_portrait_24d2ad7a_db0u9v.jpg';
 
 export function OverviewVideoCanvas() {
   const wrapperRef = useRef<HTMLDivElement>(null);
@@ -274,7 +297,8 @@ export function OverviewVideoCanvas() {
   });
   const yParallax = useTransform(parallaxProgress, [0, 1], ['8%', '-8%']);
 
-  const src = isMobile ? '/overview-ibrahim-mobile.webm' : '/overview-ibrahim.webm';
+  const primarySrc = '/ibrahim-avatar.mp4';
+  const playlist = [primarySrc, HERO_VIDEO_URL];
 
   return (
     <div
@@ -298,9 +322,12 @@ export function OverviewVideoCanvas() {
               scale: isMobile ? 1 : 1.2,
               width: '100%',
               height: '100%',
+              backgroundImage: `url(${HERO_POSTER_URL})`,
+              backgroundSize: 'cover',
+              backgroundPosition: 'center',
             }}
           >
-            <InteractiveVideoCanvas key={src} videoSrc={src} />
+            <InteractiveVideoCanvas key={primarySrc} videoSources={playlist} />
           </motion.div>
         </motion.div>
       </div>

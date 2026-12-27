@@ -18,12 +18,37 @@ const NAV_ITEMS: { label: string; route: RoutePath }[] = [
 
 const EASE = [0.22, 1, 0.36, 1] as const;
 
+const BRAND_LETTERS = [
+  { char: 'I', hx: 2, hy: -6, hr: -14 },
+  { char: 'b', hx: 8, hy: 5, hr: 11 },
+  { char: 'r', hx: -3, hy: -8, hr: -16 },
+  { char: 'a', hx: 5, hy: 6, hr: 14 },
+  { char: 'h', hx: -4, hy: -5, hr: -10 },
+  { char: 'i', hx: 6, hy: 7, hr: 18 },
+  { char: 'm', hx: -2, hy: -6, hr: -12 },
+];
+
 export function Navbar({
   currentRoute,
   onNavigate,
 }: NavbarProps) {
   const [menuOpen, setMenuOpen] = useState(false);
   const [scrollPct, setScrollPct] = useState(0);
+  const [brandExpanded, setBrandExpanded] = useState(true);
+  const [brandHovered, setBrandHovered] = useState(false);
+
+  // Exact quang.studio logo cadence: plays forward on mount -> holds 2s -> reverses -> replays on hover or every 10s
+  useEffect(() => {
+    if (brandHovered) {
+      setBrandExpanded(true);
+      return;
+    }
+    const delay = brandExpanded ? 2000 : 10000;
+    const t = window.setTimeout(() => {
+      setBrandExpanded((prev) => !prev);
+    }, delay);
+    return () => window.clearTimeout(t);
+  }, [brandExpanded, brandHovered]);
 
   useEffect(() => {
     const updateScroll = () => {
@@ -64,10 +89,14 @@ export function Navbar({
         style={{ backgroundColor: 'var(--navbar-bg)', paddingLeft: 'var(--section-padding)', paddingRight: 'var(--section-padding)' }}
       >
         <div className="flex items-center justify-between h-14 md:h-16 gap-4">
-          {/* Left: Brand Wordmark + Scroll Counter */}
+          {/* Left: Brand Wordmark (letters rearrange on hover like quang.studio) + Scroll Counter */}
           <button
             type="button"
             onClick={() => handleNav('/')}
+            onMouseEnter={() => setBrandHovered(true)}
+            onMouseLeave={() => setBrandHovered(false)}
+            onFocus={() => setBrandHovered(true)}
+            onBlur={() => setBrandHovered(false)}
             className="flex items-center gap-3 cursor-pointer group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring rounded-xs shrink-0"
             aria-label="Go to Ibrahim home"
           >
@@ -77,8 +106,29 @@ export function Navbar({
               draggable={false}
               className="h-9 w-9 md:h-11 md:w-11 object-contain shrink-0 transition-transform duration-200 group-hover:scale-105 group-hover:rotate-3"
             />
-            <span className="font-display text-sm md:text-[15px] tracking-tight text-foreground whitespace-nowrap shrink-0">
-              Ibrahim
+            <span
+              className="font-display text-sm md:text-[15px] tracking-tight text-foreground whitespace-nowrap shrink-0 inline-flex items-baseline"
+              aria-hidden="true"
+            >
+              {BRAND_LETTERS.map((item, idx) => (
+                <motion.span
+                  key={`${item.char}-${idx}`}
+                  animate={
+                    brandExpanded
+                      ? { x: 0, y: 0, rotate: 0, scale: 1 }
+                      : { x: item.hx, y: item.hy, rotate: item.hr, scale: 1.04 }
+                  }
+                  transition={{
+                    type: 'spring',
+                    stiffness: 420,
+                    damping: 20,
+                    delay: idx * 0.02,
+                  }}
+                  className="inline-block origin-center"
+                >
+                  {item.char}
+                </motion.span>
+              ))}
             </span>
             <span
               className="hidden sm:inline-flex items-center justify-center min-w-[2.4rem] px-1.5 py-0.5 text-[11px] font-mono font-bold tabular-nums text-muted-foreground border-l border-ui/60 whitespace-nowrap shrink-0"

@@ -15,6 +15,7 @@ import { PlotTwistSection } from '../components/PlotTwistSection';
 import { SkillBridgeBoard } from '../components/SkillBridgeBoard';
 import { ProjectMedia } from '../components/ProjectMedia';
 import { emitCursorPill } from '../components/CustomCursor';
+import { PeelSticker } from '../components/PeelSticker';
 
 interface HomePageProps {
   onNavigate: (route: RoutePath) => void;
@@ -192,6 +193,9 @@ export function HomePage({ onNavigate, onOpenProject }: HomePageProps) {
             </filter>
           </defs>
         </svg>
+
+        {/* Exact quang.studio floating hero sticker following cursor with 3D velocity tilt + scroll peel */}
+        <PeelSticker heroRef={heroRef} />
 
         <div className="type-h1 w-full flex flex-col items-start gap-2 md:gap-3 pt-4 md:pt-8">
           {HERO_LINES.map((line) => (

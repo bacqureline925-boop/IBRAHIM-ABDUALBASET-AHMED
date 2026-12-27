@@ -509,9 +509,17 @@ export const CAREER_STEPS: CareerStep[] = [
 ];
 
 export const ORIGIN_MEDIA_ITEMS = [
-  { label: 'Al-Nahda Yemen', image: '/rehab-camp.webp' },
-  { label: 'UMP Purwokerto', image: '/museum.webp' },
-  { label: 'Youth Workshops', image: '/hotel.png' },
+  { label: '01', image: '/origin-images/photo_1_2026-12-27_15-26-12.jpg' },
+  { label: '02', image: '/origin-images/photo_2_2026-12-27_15-26-12.jpg' },
+  { label: '03', image: '/origin-images/photo_3_2026-12-27_15-26-12.jpg' },
+  { label: '04', image: '/origin-images/photo_4_2026-12-27_15-26-12.jpg' },
+  { label: '05', image: '/origin-images/photo_5_2026-12-27_15-26-12.jpg' },
+  { label: '06', image: '/origin-images/photo_6_2026-12-27_15-26-12.jpg' },
+  { label: '07', image: '/origin-images/photo_7_2026-12-27_15-26-12.jpg' },
+  { label: '08', image: '/origin-images/photo_8_2026-12-27_15-26-12.jpg' },
+  { label: '09', image: '/origin-images/photo_9_2026-12-27_15-26-12.jpg' },
+  { label: '10', image: '/origin-images/photo_2026-12-26_11-38-24.jpg' },
+  { label: '11', image: '/origin-images/Creating_double_exposure_portrait_24d2ad7a.jpg' },
 ];
 
 export const EMOTION_STICKERS = [
